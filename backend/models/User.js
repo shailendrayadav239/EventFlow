@@ -17,10 +17,13 @@ const userSchema = new mongoose.Schema(
       enum: ["participant", "organizer", "admin"],
       default: "participant",
     },
-    // only organizers have this, private events will need it
     organizationName: { type: String, trim: true },
     // lets the admin block someone without deleting their history
     isActive: { type: Boolean, default: true },
+    // only a scrambled copy of the code is kept, like a password
+    resetCodeHash: String,
+    resetCodeExpires: Date,
+    resetAttempts: { type: Number, default: 0 },
   },
   { timestamps: true },
 );
