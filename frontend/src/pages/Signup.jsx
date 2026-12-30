@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/AuthLayout";
+import GoogleButton from "../components/GoogleButton";
 import { register } from "../api/auth";
 
 const input =
-  "mt-1 mb-5 w-full rounded-xl border border-slate-200 p-3 text-sm font-normal";
+  "mt-1 mb-3 w-full rounded-xl border border-slate-200 px-4 py-2 text-sm font-normal";
 
 export default function Signup() {
   const [form, setForm] = useState({
@@ -23,7 +24,7 @@ export default function Signup() {
   async function submit(e) {
     e.preventDefault();
     setError("");
-    setLoading(true); // stops double clicks
+    setLoading(true);
     try {
       await register(form);
       navigate("/login");
@@ -34,16 +35,11 @@ export default function Signup() {
   }
 
   return (
-    <AuthLayout>
-      <form
-        onSubmit={submit}
-        className="rounded-3xl bg-white p-8 text-xs font-semibold shadow-xl"
-      >
-        <h1 className="mb-6 text-center font-serif text-3xl">
-          Create your account
-        </h1>
+    <AuthLayout image="/images/signup.jpg" imageClass="object-[86%_center]">
+      <form onSubmit={submit} className="text-sm font-semibold">
+        <h1 className="mb-4 font-serif text-3xl">Create your account</h1>
         {error && (
-          <p className="mb-5 rounded-xl bg-orange-100 p-3 text-sm text-orange-700">
+          <p className="mb-3 rounded-xl bg-orange-100 p-2 text-orange-700">
             {error}
           </p>
         )}
@@ -53,6 +49,7 @@ export default function Signup() {
           <input
             className={input}
             name="name"
+            placeholder="Your name"
             value={form.name}
             onChange={change}
             required
@@ -64,6 +61,7 @@ export default function Signup() {
             className={input}
             type="email"
             name="email"
+            placeholder="name@example.com"
             value={form.email}
             onChange={change}
             required
@@ -83,14 +81,14 @@ export default function Signup() {
           />
         </label>
 
-        <div className="mb-5 grid grid-cols-2 gap-4 text-sm">
+        <div className="mb-3 grid grid-cols-2 gap-3">
           {[
             ["participant", "Join events"],
             ["organizer", "Run events"],
           ].map(([value, title]) => (
             <label
               key={value}
-              className="flex gap-3 rounded-2xl border border-slate-200 p-4 has-checked:border-orange-600"
+              className="flex cursor-pointer gap-2 rounded-xl border border-slate-200 p-3 has-checked:border-orange-600 has-checked:bg-orange-50"
             >
               <input
                 type="radio"
@@ -111,6 +109,7 @@ export default function Signup() {
             <input
               className={input}
               name="organizationName"
+              placeholder="College, company or club"
               value={form.organizationName}
               onChange={change}
             />
@@ -119,13 +118,18 @@ export default function Signup() {
 
         <button
           disabled={loading}
-          className="w-full rounded-2xl bg-orange-600 p-4 text-sm text-white disabled:opacity-50"
+          className="w-full rounded-xl bg-orange-600 p-3 text-base text-white shadow-lg hover:bg-orange-700 disabled:opacity-50"
         >
           Create account as {form.role}
         </button>
-        <p className="mt-6 text-center text-sm font-normal">
+        <GoogleButton
+          role={form.role}
+          organizationName={form.organizationName}
+          onError={setError}
+        />
+        <p className="mt-3 text-center font-normal">
           Already have an account?{" "}
-          <Link to="/login" className="font-semibold">
+          <Link to="/login" className="font-semibold text-teal-700">
             Log in
           </Link>
         </p>

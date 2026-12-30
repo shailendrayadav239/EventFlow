@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/AuthLayout";
+import GoogleButton from "../components/GoogleButton";
 import { login } from "../api/auth";
 
 const input =
-  "mt-1 mb-5 w-full rounded-xl border border-slate-200 p-3 text-sm font-normal";
+  "mt-1 mb-4 w-full rounded-xl border border-slate-200 px-4 py-3 text-base font-normal";
 
 export default function Login() {
   const [form, setForm] = useState({
@@ -25,7 +26,6 @@ export default function Login() {
     setError("");
     try {
       const { data } = await login(form);
-      // sessionStorage forgets on closing the tab, localStorage remembers
       localStorage.clear();
       sessionStorage.clear();
       const store = form.remember ? localStorage : sessionStorage;
@@ -38,14 +38,11 @@ export default function Login() {
   }
 
   return (
-    <AuthLayout>
-      <form
-        onSubmit={submit}
-        className="rounded-3xl bg-white p-8 text-xs font-semibold shadow-xl"
-      >
-        <h1 className="mb-6 text-center font-serif text-3xl">Welcome back</h1>
+    <AuthLayout image="/images/login.jpg" imageClass="object-[88%_center]">
+      <form onSubmit={submit} className="text-sm font-semibold">
+        <h1 className="mb-5 font-serif text-3xl">Welcome back</h1>
         {error && (
-          <p className="mb-5 rounded-xl bg-orange-100 p-3 text-sm text-orange-700">
+          <p className="mb-4 rounded-xl bg-orange-100 p-3 text-orange-700">
             {error}
           </p>
         )}
@@ -56,6 +53,7 @@ export default function Login() {
             className={input}
             type="email"
             name="email"
+            placeholder="name@example.com"
             value={form.email}
             onChange={change}
             required
@@ -67,31 +65,36 @@ export default function Login() {
             className={input}
             type="password"
             name="password"
+            placeholder="Your password"
             value={form.password}
             onChange={change}
             required
           />
         </label>
-        <Link to="/forgot-password" className="mb-4 block text-sm">
-          Forgot password?
-        </Link>
-        <label className="mb-6 flex items-center gap-3 text-sm font-normal">
-          <input
-            type="checkbox"
-            name="remember"
-            checked={form.remember}
-            onChange={change}
-            className="size-5 accent-orange-600"
-          />
-          Keep me logged in
-        </label>
 
-        <button className="w-full rounded-2xl bg-orange-600 p-4 text-sm text-white">
+        <div className="mb-4 flex items-center justify-between">
+          <label className="flex items-center gap-2 font-normal">
+            <input
+              type="checkbox"
+              name="remember"
+              checked={form.remember}
+              onChange={change}
+              className="size-4 accent-orange-600"
+            />
+            Keep me logged in
+          </label>
+          <Link to="/forgot-password" className="text-teal-700">
+            Forgot password?
+          </Link>
+        </div>
+
+        <button className="w-full rounded-xl bg-orange-600 p-3 text-base text-white shadow-lg hover:bg-orange-700">
           Log in
         </button>
-        <p className="mt-6 text-center text-sm font-normal">
+        <GoogleButton remember={form.remember} onError={setError} />
+        <p className="mt-4 text-center font-normal">
           New to EventFlow?{" "}
-          <Link to="/signup" className="font-semibold">
+          <Link to="/signup" className="font-semibold text-teal-700">
             Create an account
           </Link>
         </p>

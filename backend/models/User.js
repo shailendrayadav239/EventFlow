@@ -3,7 +3,6 @@ import mongoose from "mongoose";
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
-    // lowercase so Ram@x.com and ram@x.com can't become two accounts
     email: {
       type: String,
       required: true,
@@ -11,7 +10,9 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
-    password: { type: String, required: true },
+    password: String, // Google users don't have one
+    googleId: String,
+    emailVerified: { type: Boolean, default: false },
     role: {
       type: String,
       enum: ["participant", "organizer", "admin"],
@@ -20,7 +21,6 @@ const userSchema = new mongoose.Schema(
     organizationName: { type: String, trim: true },
     // lets the admin block someone without deleting their history
     isActive: { type: Boolean, default: true },
-    // only a scrambled copy of the code is kept, like a password
     resetCodeHash: String,
     resetCodeExpires: Date,
     resetAttempts: { type: Number, default: 0 },

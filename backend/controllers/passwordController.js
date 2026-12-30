@@ -75,7 +75,7 @@ export async function resetPassword(req, res) {
     { _id: user._id },
     {
       password: await bcrypt.hash(password, 10),
-      // removing the code means it only works once
+      emailVerified: true, // the code proved they own the inbox
       $unset: { resetCodeHash: 1, resetCodeExpires: 1, resetAttempts: 1 },
     },
   );

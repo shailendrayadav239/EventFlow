@@ -4,7 +4,6 @@ import User from "../models/User.js";
 import sendEmail from "../utils/sendEmail.js";
 import canReceiveEmail from "../utils/canReceiveEmail.js";
 
-// one place to pick what's safe to send back, so the password hash never leaks
 const safeUser = (u) => ({
   id: u._id,
   name: u.name,
@@ -65,8 +64,8 @@ export async function login(req, res) {
   }
 
   const user = await User.findOne({ email: email.trim().toLowerCase() });
-  // same message for both mistakes, so strangers can't find out which emails exist
-  if (!user || !(await bcrypt.compare(password, user.password))) {
+  // "!user?.password" covers Google accounts, which have nothing to compare
+  if (!user?.password || !(await bcrypt.compare(password, user.password))) {
     return res.status(401).json({ message: "Email or password is incorrect" });
   }
   if (!user.isActive)
