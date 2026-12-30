@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import { OAuth2Client } from "google-auth-library";
 import User from "../models/User.js";
 import sendEmail from "../utils/sendEmail.js";
+import { welcomeEmail } from "../utils/emailTemplates.js";
 
 const client = new OAuth2Client();
 
@@ -10,7 +11,6 @@ export async function googleLogin(req, res) {
 
   let profile;
   try {
-    // Google checks the token is genuine and was made for our app
     const ticket = await client.verifyIdToken({
       idToken: credential,
       audience: process.env.GOOGLE_CLIENT_ID,
@@ -36,11 +36,9 @@ export async function googleLogin(req, res) {
       organizationName:
         safeRole === "organizer" ? String(organizationName ?? "") : undefined,
     });
-    sendEmail(
-      email,
-      "Welcome to EventFlow",
-      `Hi ${user.name},\n\nWelcome to EventFlow!`,
-    ).catch((err) => console.error("Welcome email failed:", err.message));
+    sendEmail(email, welcomeEmail(user.name, user.role)).catch((err) =>
+      console.error("Welcome email failed:", err.message),
+    );
   } else if (!user.emailVerified) {
     // someone else could have signed up with this email first, so drop that old password
     user.password = undefined;

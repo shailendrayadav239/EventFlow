@@ -39,6 +39,7 @@ export default function GoogleButton({
           onSuccess={success}
           onError={() => onError("Google sign-in failed")}
           text="continue_with"
+          size="medium" // the smaller size never shows anyone's name or email
           width="320"
         />
       </div>

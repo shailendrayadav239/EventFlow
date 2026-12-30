@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import bcrypt from "bcrypt";
 import User from "../models/User.js";
 import sendEmail from "../utils/sendEmail.js";
+import { codeEmail } from "../utils/emailTemplates.js";
 
 const hashCode = (code) =>
   crypto.createHash("sha256").update(code).digest("hex");
@@ -12,7 +13,7 @@ export async function forgotPassword(req, res) {
     return res.status(400).json({ message: "Email is required" });
 
   const user = await User.findOne({ email: email.trim().toLowerCase() });
-  // one email per minute, so nobody's inbox gets flooded
+  // one email per minute
   const recentlySent = user?.resetCodeExpires > Date.now() + 9 * 60 * 1000;
 
   if (user && !recentlySent) {
@@ -23,11 +24,7 @@ export async function forgotPassword(req, res) {
     await user.save();
 
     try {
-      await sendEmail(
-        user.email,
-        "Your EventFlow password code",
-        `Your code is ${code}. It expires in 10 minutes.`,
-      );
+      await sendEmail(user.email, codeEmail(code));
     } catch (err) {
       console.error("Code email failed:", err.message);
     }
@@ -67,7 +64,6 @@ export async function resetPassword(req, res) {
       .json({ message: "Password must be at least 8 characters" });
   }
 
-  // checking again, or anyone could skip straight to this step
   const user = await findByCode(email, code);
   if (!user) return res.status(400).json({ message: "Wrong or expired code" });
 
@@ -75,7 +71,7 @@ export async function resetPassword(req, res) {
     { _id: user._id },
     {
       password: await bcrypt.hash(password, 10),
-      emailVerified: true, // the code proved they own the inbox
+      emailVerified: true,
       $unset: { resetCodeHash: 1, resetCodeExpires: 1, resetAttempts: 1 },
     },
   );

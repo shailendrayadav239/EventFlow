@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import sendEmail from "../utils/sendEmail.js";
+import { welcomeEmail } from "../utils/emailTemplates.js";
 import canReceiveEmail from "../utils/canReceiveEmail.js";
 
 const safeUser = (u) => ({
@@ -48,11 +49,9 @@ export async function register(req, res) {
   });
 
   // no "await", so a slow or failed email never holds up sign-up
-  sendEmail(
-    user.email,
-    "Welcome to EventFlow",
-    `Hi ${user.name},\n\nWelcome to EventFlow! Your ${user.role} account is ready.`,
-  ).catch((err) => console.error("Welcome email failed:", err.message));
+  sendEmail(user.email, welcomeEmail(user.name, user.role)).catch((err) =>
+    console.error("Welcome email failed:", err.message),
+  );
 
   res.status(201).json(safeUser(user));
 }
@@ -64,7 +63,6 @@ export async function login(req, res) {
   }
 
   const user = await User.findOne({ email: email.trim().toLowerCase() });
-  // "!user?.password" covers Google accounts, which have nothing to compare
   if (!user?.password || !(await bcrypt.compare(password, user.password))) {
     return res.status(401).json({ message: "Email or password is incorrect" });
   }
